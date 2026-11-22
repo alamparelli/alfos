@@ -1637,7 +1637,7 @@ on run argv
 			repeat with f in folders of theAcc
 				if my isTrashFolder(name of f) is false then
 					repeat with n in notes of f
-						if (name of n) contains q then set end of matches to n
+						if (name of n) contains q then set end of matches to (contents of n)
 					end repeat
 				end if
 			end repeat
@@ -1660,8 +1660,12 @@ end run
 
 // note.delete, argv: name(1, substring). Move every matching LIVE note to
 // Recently Deleted (trash folders skipped, so we never re-delete = permanently
-// purge an already-trashed note). Collect refs first, then delete. Paired with
-// noteMatchNamesScript for the approval-card preview.
+// purge an already-trashed note). Collect refs first, then delete. Refs are
+// resolved with `contents of n` to stable `note id "x-coredata..."` specifiers:
+// the raw loop var is a positional `item k of every note of item j of every
+// folder ...` that Notes fails to resolve at delete time (-1728). A failed delete
+// is raised, never swallowed, so the audit can't record a silent "OK deleted 0".
+// Paired with noteMatchNamesScript for the approval-card preview.
 private let noteDeleteScript = """
 on run argv
 	set q to item 1 of argv
@@ -1671,18 +1675,22 @@ on run argv
 			repeat with f in folders of theAcc
 				if my isTrashFolder(name of f) is false then
 					repeat with n in notes of f
-						if (name of n) contains q then set end of victims to n
+						if (name of n) contains q then set end of victims to (contents of n)
 					end repeat
 				end if
 			end repeat
 		end repeat
 		set ndel to 0
+		set lastErr to ""
 		repeat with v in victims
 			try
 				delete v
 				set ndel to ndel + 1
+			on error e
+				set lastErr to e
 			end try
 		end repeat
+		if ndel < (count of victims) then error "deleted " & ndel & " of " & (count of victims) & " note(s); last error: " & lastErr
 		return "OK deleted " & ndel & " note(s)"
 	end tell
 end run
@@ -1772,7 +1780,7 @@ on run argv
 			repeat with f in folders of theAcc
 				if my isTrashFolder(name of f) is false then
 					repeat with n in notes of f
-						if (name of n) contains q then set end of matches to n
+						if (name of n) contains q then set end of matches to (contents of n)
 					end repeat
 				end if
 			end repeat
