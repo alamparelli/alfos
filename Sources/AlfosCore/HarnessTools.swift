@@ -1542,6 +1542,10 @@ end run
 
 // reminder.delete, delete reminders whose name contains nameQ. argv: list(1,
 // "" = all), name(2). Collect first, then delete (deleting mutates the list).
+// Same fix as note.delete: refs are resolved with `contents of theRem` to stable
+// `reminder id` specifiers (the raw loop var is positional and no longer resolves
+// at delete time), and a failed delete is raised, never swallowed, so the audit
+// can't record a silent "OK deleted 0".
 private let reminderDeleteScript = """
 on run argv
 	set listQ to item 1 of argv
@@ -1555,16 +1559,20 @@ on run argv
 		set victims to {}
 		repeat with theList in theLists
 			repeat with theRem in (reminders of theList)
-				if (name of theRem) contains nameQ then set end of victims to theRem
+				if (name of theRem) contains nameQ then set end of victims to (contents of theRem)
 			end repeat
 		end repeat
 		set n to 0
+		set lastErr to ""
 		repeat with v in victims
 			try
 				delete v
 				set n to n + 1
+			on error e
+				set lastErr to e
 			end try
 		end repeat
+		if n < (count of victims) then error "deleted " & n & " of " & (count of victims) & " reminder(s); last error: " & lastErr
 		return "OK deleted " & n & " reminder(s)"
 	end tell
 end run
