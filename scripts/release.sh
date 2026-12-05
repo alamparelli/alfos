@@ -123,6 +123,12 @@ echo "==> Alfos release $TAG"
 command -v create-dmg >/dev/null || { echo "✗ create-dmg missing (brew install create-dmg)" >&2; exit 1; }
 [[ "$PUBLISH" == 1 ]] && { command -v gh >/dev/null || { echo "✗ gh missing (needed for --publish)" >&2; exit 1; }; }
 [[ "$PUBLISH" == 1 ]] && { gh auth status >/dev/null 2>&1 || { echo "✗ gh not authenticated (run: gh auth login)" >&2; exit 1; }; }
+# The Sparkle dialog shows the CHANGELOG section of this version (embedded in the
+# appcast), so a release without one fails here, before the long build.
+NOTES_HTML=""
+if [[ "$PUBLISH" == 1 ]]; then
+  NOTES_HTML="$("$ROOT/scripts/release-notes.sh" "$VERSION")" || exit 1
+fi
 security find-identity -v -p codesigning | grep -q "Developer ID Application" \
   || { echo "✗ no 'Developer ID Application' identity in keychain" >&2; exit 1; }
 xcrun notarytool history "${NOTARY_AUTH[@]}" >/dev/null 2>&1 \
@@ -339,7 +345,9 @@ if [[ "$PUBLISH" == 1 ]]; then
             <sparkle:version>$BUILD</sparkle:version>
             <sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <sparkle:releaseNotesLink>https://github.com/alamparelli/alfos/releases/tag/$TAG</sparkle:releaseNotesLink>
+            <description><![CDATA[
+$NOTES_HTML
+            ]]></description>
             <enclosure url="$ENCLOSURE_URL" $EDDSA_SIG $ZIP_LENGTH type="application/octet-stream" />
         </item>
     </channel>
