@@ -1,0 +1,34 @@
+name: Feature request
+description: Suggest a new capability, a tool change or a change to the autonomy model
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposed-solution
+    attributes:
+      label: Proposed solution
+      description: What would you like Alfos to do?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other ways to solve this, including workarounds you use today.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which autonomy mode or tool does this concern?
+      options:
+        - Autonomy mode (Panic, Guarded, YOLO)
+        - Approval queue or policy rules
+        - Audit log
+        - Tool (mail, calendar, reminders, notes, contacts, messages, finder, automations)
+        - MCP server or CLI
+        - Menu-bar app
+        - Other

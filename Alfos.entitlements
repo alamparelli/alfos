@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Developer ID distribution outside the Mac App Store (2026-06-03): NOT
+	     sandboxed. Apple Events are needed to drive Mail, Calendar and other
+	     apps through the OSAScript harness (Hardened Runtime requires it);
+	     Accessibility (System Events) goes through TCC consent. The data
+	     protection container no longer applies (not sandboxed). -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.be.obsidian-it.alf</string>
+	</array>
+</dict>
+</plist>

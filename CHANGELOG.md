@@ -1,0 +1,40 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.4.0] - unreleased
+
+### Added
+
+- Open source under the MIT license.
+- GitHub Releases as the distribution channel and Sparkle feed.
+- Bundled skills.
+- CI.
+- `alfos uninstall` command.
+- "Install command line tool" button.
+- Approval integrity check: queued actions are verified at approval time.
+- Threat model and troubleshooting documentation.
+
+### Changed
+
+- Default autonomy mode renamed from Copilote to Guarded. Configurations with the old value still load.
+- The launchd label prefix is migrated automatically at first launch.
+- Support goes through GitHub Issues.
+- Unattended bypass flags for automations are now an explicit per-automation opt-in.
+
+### Security
+
+- Creating or editing an automation now requires approval in Guarded. `auto.add` and `auto.edit` were create-effect, so an agent could schedule an unattended script or set the bypass flag without approval. The approval card now shows the full definition (the complete command or prompt, and the bypass flag).
+
+### Removed
+
+- Pro tier.
+- License activation.
+- Automation cap.
+- Backend dependency.
+- Gemini CLI from the Connect pane (obsolete). `alfos uninstall` still removes an existing entry.
+- Migration from the pre-0.3.4 data layout (Application Support and ~/.looper); upgrade from 0.3.4 or later.
+
+Earlier versions were developed privately.

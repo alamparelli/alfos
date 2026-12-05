@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Development entitlements: same as Alfos.entitlements without the App
+	     Group, so a local Debug build signs without a provisioning profile.
+	     NOT sandboxed. Apple Events are needed to drive Mail, Calendar and other
+	     apps through the OSAScript harness (Hardened Runtime requires it);
+	     Accessibility (System Events) goes through TCC consent. -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+	<key>com.apple.security.network.client</key>
+	<true/>
+</dict>
+</plist>

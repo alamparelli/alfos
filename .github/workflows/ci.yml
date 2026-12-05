@@ -1,0 +1,48 @@
+# CI: build, test and lint on every push to main and on every pull request.
+#
+# ALFOS_CI=1 tells the test suite it runs on a hosted runner. Tests that drive
+# real Apple Events through osascript (OSAScriptTests) need TCC grants that a
+# GitHub runner cannot have, so they skip themselves when ALFOS_CI is set.
+# Every other test is hermetic and runs normally.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain versions
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - uses: actions/cache@v4
+        with:
+          path: .build
+          key: ${{ runner.os }}-spm-${{ hashFiles('Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-spm-
+
+      - name: Build (SwiftPM)
+        run: swift build
+
+      - name: Test
+        env:
+          ALFOS_CI: "1"
+        run: scripts/test.sh
+
+      - name: Build app (Xcode)
+        run: xcodebuild -scheme Alfos -configuration Debug build CODE_SIGNING_ALLOWED=NO -quiet
+
+      - name: Check for personal data
+        run: scripts/check-no-personal-data.sh

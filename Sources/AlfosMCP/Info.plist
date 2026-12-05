@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Embedded into the `alfos-mcp` shim binary's __TEXT,__info_plist section
+	     via the linker (see Package.swift). The shim runs the same harness Tools
+	     as the CLI, including EventKit cal.find, so it needs the same calendar
+	     usage description for TCC. -->
+	<key>CFBundleIdentifier</key>
+	<string>be.obsidian-it.alf.mcp</string>
+	<key>CFBundleName</key>
+	<string>alfos-mcp</string>
+	<!-- The shim runs the same harness Tools (some send Apple Events). If it is ever
+	     the TCC-responsible process, macOS needs this or it auto-denies (-1743). -->
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Alfos controls Mail, Calendar, Reminders, Contacts, Notes, Messages and Finder via AppleScript to run the actions you approve.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Alfos reads your upcoming calendar events to answer agent queries and avoid creating duplicate events.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Alfos reads your upcoming calendar events to answer agent queries and avoid creating duplicate events.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Alfos reads and tidies your Reminders (list, find, clear completed, delete lists) on your behalf, including lists organised inside groups that AppleScript can't see.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Alfos reads and tidies your Reminders on your behalf.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Alfos reads your address book to recognise the people you write to.</string>
+</dict>
+</plist>

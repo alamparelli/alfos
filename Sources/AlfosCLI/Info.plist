@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Embedded into the `alfos` CLI binary's __TEXT,__info_plist section via
+	     the linker (see Package.swift). EventKit (cal.find) requires a calendar
+	     usage description on the requesting binary or TCC auto-denies / kills it.
+	     A stable CFBundleIdentifier gives the TCC grant a stable identity. -->
+	<key>CFBundleIdentifier</key>
+	<string>be.obsidian-it.alf.cli</string>
+	<key>CFBundleName</key>
+	<string>alfos</string>
+	<!-- REQUIRED for the autonomous path: launchd runs `alfos auto-run`, so for
+	     Apple Events (Mail/Notes/Messages/Finder/System Events/Calendar/Reminders/
+	     Contacts) the RESPONSIBLE process is `alfos` itself, not the cockpit. Without
+	     this key macOS auto-denies the automation with errAEEventNotPermitted (-1743)
+	     and never even shows a prompt. The grant is then keyed on this binary's stable
+	     Developer ID identity (be.obsidian-it.alf.cli) and survives app updates. -->
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Alfos controls Mail, Calendar, Reminders, Contacts, Notes, Messages and Finder via AppleScript to run the actions you approve and the automations you schedule.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Alfos reads your upcoming calendar events to answer agent queries and avoid creating duplicate events.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Alfos reads your upcoming calendar events to answer agent queries and avoid creating duplicate events.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Alfos reads and tidies your Reminders (list, find, clear completed, delete lists) on your behalf, including lists organised inside groups that AppleScript can't see.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Alfos reads and tidies your Reminders on your behalf.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Alfos reads your address book to recognise the people you write to.</string>
+</dict>
+</plist>

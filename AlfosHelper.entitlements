@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The embedded `alfos` CLI helper (launchd `auto-run`, tool automations, and
+	     the cockpit's permission bootstrap). Under Hardened Runtime, a process that
+	     touches Apple Events directly needs this entitlement. The autonomous osascript
+	     path doesn't (osascript is the sender), but `bootstrap-permissions` calls
+	     AEDeterminePermissionToAutomateTarget IN-PROCESS, which the entitlement gates.
+	     Non-sandboxed Developer ID: config/DB live in ~/Library/Application Support
+	     (same path as the app), so no app-group/sandbox keys are needed. -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+</dict>
+</plist>

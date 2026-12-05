@@ -1,0 +1,66 @@
+name: Bug report
+description: Report a reproducible problem with Alfos or one of its tools
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Do not paste personal data in this form: mail subjects, addresses, phone numbers, calendar titles or social handles.
+  - type: input
+    id: alfos-version
+    attributes:
+      label: Alfos version
+      description: Shown in the About window, or the output of `alfos --version`.
+      placeholder: e.g. 0.4.0
+    validations:
+      required: true
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version
+      placeholder: e.g. 15.4
+    validations:
+      required: true
+  - type: dropdown
+    id: agent-client
+    attributes:
+      label: Agent client
+      description: Which client called the tool?
+      options:
+        - Claude Code
+        - Claude Desktop
+        - Codex
+        - Other
+  - type: input
+    id: tool-called
+    attributes:
+      label: Tool called
+      description: The Alfos tool name, as shown in the audit log.
+      placeholder: e.g. mail.move
+  - type: textarea
+    id: expected-behaviour
+    attributes:
+      label: Expected behaviour
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual-behaviour
+    attributes:
+      label: Actual behaviour
+      description: What happened instead? Include error messages if any.
+    validations:
+      required: true
+  - type: textarea
+    id: audit-entries
+    attributes:
+      label: Relevant audit entries
+      description: Paste the relevant audit entries, with subjects, addresses and handles removed.
+      render: text
+  - type: checkboxes
+    id: no-personal-data
+    attributes:
+      label: Privacy
+      options:
+        - label: I confirm that this report contains no personal data (mail subjects, addresses, handles, names or file names).
+          required: true

@@ -1,0 +1,5 @@
+Fixture for scripts/check-no-personal-data.sh --self-test.
+These lines MUST be flagged by the guard. Do not add them to the allowlist.
+
+contact: someone@example.com
+config path: /Users/someone/Library/Application Support/Alfos
