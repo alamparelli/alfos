@@ -24,6 +24,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Support goes through GitHub Issues.
 - Unattended bypass flags for automations are now an explicit per-automation opt-in.
 
+### Fixed
+
+- `note.delete` and `reminder.delete` reported success after approval but deleted nothing (`OK deleted 0`). They now resolve matches to stable item ids and fail loudly when a delete fails.
+
 ### Security
 
 - Creating or editing an automation now requires approval in Guarded. `auto.add` and `auto.edit` were create-effect, so an agent could schedule an unattended script or set the bypass flag without approval. The approval card now shows the full definition (the complete command or prompt, and the bypass flag).
