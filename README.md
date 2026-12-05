@@ -78,7 +78,7 @@ Automations are launchd jobs. Once you add one, launchd starts it on schedule: a
 ## Install
 
 - **DMG.** Download the latest build from [GitHub Releases](https://github.com/alamparelli/alfos/releases/latest), drag Alfos to `/Applications`, and launch it.
-- **Homebrew.** `brew install --cask alamparelli/tap/alfos` (coming after the first release).
+- **Homebrew.** `brew install --cask alamparelli/tap/alfos`.
 - **From source.** See [Build & run](#build--run).
 
 ## Prerequisites
