@@ -25,7 +25,7 @@ let package = Package(
         .executable(name: "alfos-mcp", targets: ["AlfosMCP"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/groue/GRDB.swift.git", from: "6.29.0"),
+        .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.12.1"),
     ],
     targets: [
         .target(
