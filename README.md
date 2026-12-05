@@ -159,12 +159,12 @@ Tested means the three checks pass on the latest release: tools visible, a read 
 
 | Tested | Untested |
 |--------|----------|
-| Claude Code | OpenCode ([#TBD](#compatibility)) |
-| Claude Desktop (Apple Silicon) | Cursor ([#TBD](#compatibility)) |
-| Codex | Windsurf ([#TBD](#compatibility)) |
-| Grok Build | Cline ([#TBD](#compatibility)) |
-| pi (through the `alfos` CLI) | Zed ([#TBD](#compatibility)) |
-| omp (through the `alfos` CLI) | Claude Desktop on Intel ([#TBD](#compatibility)) |
+| Claude Code | OpenCode ([#35](https://github.com/alamparelli/alfos/issues/35)) |
+| Claude Desktop (Apple Silicon) | Cursor ([#34](https://github.com/alamparelli/alfos/issues/34)) |
+| Codex | Windsurf ([#36](https://github.com/alamparelli/alfos/issues/36)) |
+| Grok Build | Cline ([#33](https://github.com/alamparelli/alfos/issues/33)) |
+| pi (through the `alfos` CLI) | Zed ([#37](https://github.com/alamparelli/alfos/issues/37)) |
+| omp (through the `alfos` CLI) | Claude Desktop on Intel ([#32](https://github.com/alamparelli/alfos/issues/32)) |
 
 Any client that can run a local stdio MCP server should work, but until the three checks are reported for it, it is listed as untested. Agents without MCP support can call the `alfos` CLI from their shell instead, as pi and omp do. Reports are welcome.
 
