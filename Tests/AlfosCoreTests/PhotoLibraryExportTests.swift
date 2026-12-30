@@ -57,4 +57,20 @@ final class PhotoLibraryExportTests: XCTestCase {
         XCTAssertThrowsError(try tool.build(["dir": "relative/path"]))
         XCTAssertNoThrow(try tool.build(["dir": "~/x"]))
     }
+
+    func testListCoversTheWholeLibraryUnlessDatesAreGiven() throws {
+        XCTAssertEqual(PhotosTools.list.effect, .read)
+        XCTAssertEqual(try PhotosTools.listSelection([:]), .all)
+        XCTAssertEqual(try PhotosTools.listSelection(["from": "2026-12-20", "to": "2026-12-20"]),
+                       .taken(try PhotoLibraryExport.interval(from: "2026-12-20", to: "2026-12-20")))
+        XCTAssertThrowsError(try PhotosTools.list.build(["from": "soon"]))
+    }
+
+    func testExportTakesIdsOrDatesButNotBoth() throws {
+        let id = "0EDB420B-E9CF-4D75-8F01-A70CC05F7C78"
+        XCTAssertEqual(try PhotosTools.exportSelection(["ids": id]), .ids(["\(id)/L0/001"]))
+        XCTAssertThrowsError(try PhotosTools.exportSelection(["ids": id, "from": "2026-12-20"]))
+        XCTAssertThrowsError(try PhotosTools.exportSelection(["ids": "nope"]))
+        XCTAssertThrowsError(try PhotosTools.exportSelection(["ids": ""]), "empty ids must not mean yesterday")
+    }
 }

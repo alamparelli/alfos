@@ -58,30 +58,64 @@ enum PhotoLibraryExport {
         guard PHPhotoLibrary.authorizationStatus(for: .readWrite) == .authorized else { throw ExportError.noAccess }
     }
 
-    /// Writes `<UUID>.jpg` per photo, oldest first, and returns one
-    /// `UUID || date` line each. Screenshots are skipped.
-    static func run(_ span: DateInterval, dir: URL, size: Int) throws -> String {
+    enum Selection: Equatable {
+        case all
+        case taken(DateInterval)
+        /// Photos.app ids (`<UUID>/L0/001`).
+        case ids([String])
+    }
+
+    /// One `UUID || date taken` line per photo, oldest first.
+    static func list(_ selection: Selection) throws -> String {
+        try ensureAccess()
+        let stamp = stampFormatter()
+        return photos(selection).map { line($0, stamp) }.joined(separator: "\n")
+    }
+
+    /// Writes `<UUID>.jpg` per photo and returns the same lines as `list`, for
+    /// the photos actually written, then a summary.
+    static func run(_ selection: Selection, dir: URL, size: Int) throws -> String {
         try ensureAccess()
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let options = PHFetchOptions()
-        options.predicate = NSPredicate(format: "creationDate >= %@ AND creationDate < %@",
-                                        span.start as NSDate, span.end as NSDate)
-        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
-        let assets = PHAsset.fetchAssets(with: .image, options: options)
-
-        var lines: [String] = [], failed = 0
-        let stamp = ISO8601DateFormatter()
-        stamp.timeZone = .current
-        for i in 0..<assets.count {
-            let asset = assets.object(at: i)
-            if asset.mediaSubtypes.contains(.photoScreenshot) { continue }
-            let uuid = String(asset.localIdentifier.prefix(36))
-            guard autoreleasepool(invoking: { write(asset, to: dir.appendingPathComponent("\(uuid).jpg"), size: size) })
-            else { failed += 1; continue }
-            lines.append("\(uuid) || \(asset.creationDate.map(stamp.string(from:)) ?? "")")
-        }
-        lines.append("exported: \(lines.count) | failed: \(failed) | dir: \(dir.path)")
+        let stamp = stampFormatter()
+        let found = photos(selection)
+        var lines: [String] = []
+        for asset in found where autoreleasepool(invoking: {
+            write(asset, to: dir.appendingPathComponent("\(uuid(asset)).jpg"), size: size)
+        }) { lines.append(line(asset, stamp)) }
+        lines.append("exported: \(lines.count) | failed: \(found.count - lines.count) | dir: \(dir.path)")
         return lines.joined(separator: "\n")
+    }
+
+    /// Still photos, oldest first, screenshots left out.
+    private static func photos(_ selection: Selection) -> [PHAsset] {
+        let options = PHFetchOptions()
+        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
+        let assets: PHFetchResult<PHAsset>
+        switch selection {
+        case .all:
+            assets = PHAsset.fetchAssets(with: .image, options: options)
+        case .taken(let span):
+            options.predicate = NSPredicate(format: "creationDate >= %@ AND creationDate < %@",
+                                            span.start as NSDate, span.end as NSDate)
+            assets = PHAsset.fetchAssets(with: .image, options: options)
+        case .ids(let ids):
+            assets = PHAsset.fetchAssets(withLocalIdentifiers: ids, options: options)
+        }
+        return assets.objects(at: IndexSet(integersIn: 0..<assets.count))
+            .filter { $0.mediaType == .image && !$0.mediaSubtypes.contains(.photoScreenshot) }
+    }
+
+    private static func uuid(_ asset: PHAsset) -> String { String(asset.localIdentifier.prefix(36)) }
+
+    private static func line(_ asset: PHAsset, _ stamp: ISO8601DateFormatter) -> String {
+        "\(uuid(asset)) || \(asset.creationDate.map(stamp.string(from:)) ?? "")"
+    }
+
+    private static func stampFormatter() -> ISO8601DateFormatter {
+        let f = ISO8601DateFormatter()
+        f.timeZone = .current
+        return f
     }
 
     private static func write(_ asset: PHAsset, to url: URL, size: Int) -> Bool {

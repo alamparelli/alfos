@@ -10,7 +10,7 @@ M: Tool[effect:read|create|destructive] HarnessConfig IMAPArchiveAccount
    Schedule[interval|calendar|hours] AgentClient[claude|codex|agy|grok|vibe] FeedbackItem[question]
    AuditEntry MailAccounts.Info MailBody MailThread
 
-S.harness: HarnessTools[registry: 65 Tools + AppleScript heredocs]
+S.harness: HarnessTools[registry: 66 Tools + AppleScript heredocs]
            HarnessRunner[run>ActionPolicy,AuditLog,PendingStore] OSAScript
            ActionPolicy[effect×mode×rules→allow/ask/deny] HowItWorks
            PendingDigest[SHA-256 of canonical args; PendingDigestDB first-seen, tamper check]

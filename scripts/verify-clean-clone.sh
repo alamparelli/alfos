@@ -9,7 +9,7 @@
 # behind (its path is printed) so failures can be inspected.
 set -euo pipefail
 
-EXPECTED_TOOLS=65
+EXPECTED_TOOLS=66
 MIN_TESTS=100
 EXPECTED_USAGE_DESCRIPTIONS=5
 

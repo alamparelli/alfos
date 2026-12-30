@@ -4,24 +4,44 @@ import Foundation
 /// here removes anything, so originals can't be moved, edited or deleted.
 public enum PhotosTools {
 
-    public static let all: [Tool] = [export, albumAdd, albumRename]
+    public static let all: [Tool] = [list, export, albumAdd, albumRename]
+
+    public static let list = Tool(
+        id: "photo.list",
+        summary: "List photos, oldest first, as UUID || date taken ([from=YYYY-MM-DD] [to=YYYY-MM-DD]; neither = the whole library). Screenshots and videos are skipped. To find what is new whatever its date, compare with an earlier list: a photo that syncs late keeps its original date. Read-only.",
+        effect: .read,
+        build: { a in _ = try listSelection(a); return ("", []) },
+        nativeRun: { a in try PhotoLibraryExport.list(try listSelection(a)) }
+    )
+
+    static func listSelection(_ a: [String: String]) throws -> PhotoLibraryExport.Selection {
+        guard a["from"] != nil || a["to"] != nil else { return .all }
+        return .taken(try PhotoLibraryExport.interval(from: a["from"], to: a["to"]))
+    }
 
     public static let export = Tool(
         id: "photo.export",
-        summary: "Copy the photos taken over whole local days to a folder as downsized JPEGs named <UUID>.jpg, so they can be looked at (dir, [from=YYYY-MM-DD] [to=YYYY-MM-DD], both default to yesterday, [size=1024] longest side in pixels). Screenshots and videos are skipped. Prints UUID || date, the UUIDs photo.albumAdd takes. The library is only read. effect=create.",
+        summary: "Copy photos to a folder as downsized JPEGs named <UUID>.jpg, so they can be looked at (dir, then ids=comma-separated photo UUIDs, or whole local days with [from=YYYY-MM-DD] [to=YYYY-MM-DD], both default to yesterday, [size=1024] longest side in pixels). Screenshots and videos are skipped. Prints UUID || date, the UUIDs photo.albumAdd takes. The library is only read. effect=create.",
         effect: .create,
         build: { a in _ = try exportArgs(a); return ("", []) },
         nativeRun: { a in
             let e = try exportArgs(a)
-            return try PhotoLibraryExport.run(e.span, dir: e.dir, size: e.size)
+            return try PhotoLibraryExport.run(e.selection, dir: e.dir, size: e.size)
         }
     )
 
-    private static func exportArgs(_ a: [String: String]) throws -> (span: DateInterval, dir: URL, size: Int) {
+    private static func exportArgs(_ a: [String: String]) throws -> (selection: PhotoLibraryExport.Selection, dir: URL, size: Int) {
         let dir = (try name(a, "dir") as NSString).expandingTildeInPath
         guard dir.hasPrefix("/") else { throw ToolError.badArg("dir= must be an absolute path") }
-        return (try PhotoLibraryExport.interval(from: a["from"], to: a["to"]),
-                URL(fileURLWithPath: dir), try PhotoLibraryExport.pixelSize(a["size"]))
+        return (try exportSelection(a), URL(fileURLWithPath: dir), try PhotoLibraryExport.pixelSize(a["size"]))
+    }
+
+    static func exportSelection(_ a: [String: String]) throws -> PhotoLibraryExport.Selection {
+        guard let ids = a["ids"] else {
+            return .taken(try PhotoLibraryExport.interval(from: a["from"], to: a["to"]))
+        }
+        guard a["from"] == nil, a["to"] == nil else { throw ToolError.badArg("pass ids= or from=/to=, not both") }
+        return .ids(try mediaItemIDs(ids))
     }
 
     public static let albumAdd = Tool(
