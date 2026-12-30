@@ -176,6 +176,7 @@
 				INFOPLIST_KEY_NSContactsUsageDescription = "Alfos reads your address book to recognise the people you write to.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Alfos";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Alfos reads the photos you point it at so an agent can sort them into albums. It never edits or deletes a photo.";
 				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Alfos reads and tidies your Reminders (list, find, clear completed, delete lists) to run the actions you approve, including lists inside groups that AppleScript can't see.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -247,7 +248,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.4.1;
+				MARKETING_VERSION = 0.5.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -310,7 +311,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.4.1;
+				MARKETING_VERSION = 0.5.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -336,6 +337,7 @@
 				INFOPLIST_KEY_NSContactsUsageDescription = "Alfos reads your address book to recognise the people you write to.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Alfos";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Alfos reads the photos you point it at so an agent can sort them into albums. It never edits or deletes a photo.";
 				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Alfos reads and tidies your Reminders (list, find, clear completed, delete lists) to run the actions you approve, including lists inside groups that AppleScript can't see.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

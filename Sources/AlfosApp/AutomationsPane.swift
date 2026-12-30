@@ -244,7 +244,7 @@ private struct AutomationEditor: View {
                 Section {
                     if isNew {
                         Picker("Kind", selection: $kind) {
-                            Text("Agent - LLM prompt (Claude / Codex / Antigravity / Grok)").tag(Automation.Kind.agent)
+                            Text("Agent - LLM prompt (Claude / Codex / Antigravity / Grok / Vibe)").tag(Automation.Kind.agent)
                             Text("Script - shell command, no LLM").tag(Automation.Kind.script)
                             Text("Tool - harness tool via policy").tag(Automation.Kind.tool)
                         }
@@ -331,7 +331,7 @@ private struct AutomationEditor: View {
                             .font(.callout.monospaced())
                         Button("Browse...") { browseCwd() }
                     }
-                    if kind == .agent && clientID == "claude" {
+                    if kind == .agent && ["claude", "vibe"].contains(clientID) {
                         TextField("Extra directories", text: $addDirs, prompt: Text("~/Vault, ~/Dev/other (comma-separated)"))
                             .font(.callout.monospaced())
                         Text("Folders this agent may read and write without a permission prompt. Unattended runs auto-deny any other prompt.")

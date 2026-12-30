@@ -153,7 +153,7 @@ public enum LooperRunner {
         // poll a tool. Channel-agnostic, reads only the normalized FeedbackStore.
         let feedback = AskService.shared.injectionBlock(automation: name)
         let head = feedback.isEmpty ? "" : "\(feedback)\n\n"
-        let endInstruction = "When the task above is complete, signal it by running `alfos auto-done` (equivalent: printf 0 > \"$LOOPER_DONE\"). On partial failure, run `alfos auto-done 1`. Do NOT kill any process, do not close the window yourself, and do not sit waiting at the prompt: the looper supervisor sees the signal and closes the session from the outside."
+        let endInstruction = completionInstruction(client: client)
         try? "\(head)\(prompt)\n\n\n\(endInstruction)\n".write(to: promptFile, atomically: true, encoding: .utf8)
 
         let sysDirective = "OPERATIONAL CONTEXT (looper): you are running as a scheduled, unsupervised session. When your task is done, signal it with the `alfos auto-done` command - the looper supervisor will close the session from the outside. Do not kill any process and do not close the window yourself."
@@ -215,6 +215,11 @@ public enum LooperRunner {
                 c += ["--cwd", cwd]
                 if !model.isEmpty { c += ["--model", model] }
                 return c
+            case "vibe":
+                return LooperVibeArgs.command(
+                    unattendedBypass: unattendedBypass, model: model, effort: effort,
+                    loopDir: LooperEngine.loopDir(name).path, cwd: cwd, addDirs: addDirs,
+                    timeout: timeoutS <= 0 ? 43200 : timeoutS)
             default:   // claude (+ unknown → claude)
                 var c = ["claude", "--model", model] + perm
                 if let effort { c += ["--effort", effort] }
@@ -303,6 +308,15 @@ public enum LooperRunner {
     }
 
     // MARK: Completion
+
+    /// How the agent ends its run. A print-only client exits by itself, and the
+    /// done signal would close its session before the final answer is printed.
+    static func completionInstruction(client: String) -> String {
+        guard AgentClients.find(client).supportsLiveView else {
+            return "When the task above is complete, end with a short final report: the session closes by itself. Only if the task failed, run `alfos auto-done 1` as your very last action. Do NOT kill any process."
+        }
+        return "When the task above is complete, signal it by running `alfos auto-done` (equivalent: printf 0 > \"$LOOPER_DONE\"). On partial failure, run `alfos auto-done 1`. Do NOT kill any process, do not close the window yourself, and do not sit waiting at the prompt: the looper supervisor sees the signal and closes the session from the outside."
+    }
 
     /// Poll for the sentinel marker (written by `alfos auto-done` or the inner
     /// script's fallback). Deadline is anti-stuck insurance only → 124 if absent.
@@ -401,6 +415,14 @@ public enum LooperRunner {
     private static func writeInner(_ url: URL, name: String, cwd: String, path: String,
                                    client: String, promptFile: URL, log: URL,
                                    doneMarker: URL, ccmd: [String]) {
+        let body = innerScript(name: name, cwd: cwd, path: path, client: client, promptFile: promptFile,
+                               log: log, doneMarker: doneMarker, ccmd: ccmd)
+        try? body.write(to: url, atomically: true, encoding: .utf8)
+        try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
+    }
+
+    static func innerScript(name: String, cwd: String, path: String, client: String, promptFile: URL,
+                            log: URL, doneMarker: URL, ccmd: [String]) -> String {
         let ccmdQ = ccmd.map(sq).joined(separator: " ")
         // `cat prompt | client` with the client's stdout going STRAIGHT to the pane
         // (a TTY), the agent renders its live TUI in the tmux/iTerm session, so an
@@ -408,27 +430,29 @@ public enum LooperRunner {
         // flips it to non-interactive and the pane stays blank (the 0.3.13 tee
         // regression). The log keeps the header + exit line; the live session IS the
         // transcript.
+        // Print-only clients (agy, vibe) have no TUI to break and no transcript once
+        // the session closes, so their output does go to the log.
         // Arg-prompt clients (grok): swap the sentinel for the prompt-file content
         // and run WITHOUT the stdin pipe; stdin clients keep `cat prompt | client`.
         let sentQ = sq(promptSentinel)
         let runLine = ccmdQ.contains(sentQ)
             ? ccmdQ.replacingOccurrences(of: sentQ, with: "\"$(cat \(sq(promptFile.path)))\"")
             : "cat \(sq(promptFile.path)) | \(ccmdQ)"
-        let body = """
+        let capture = AgentClients.find(client).supportsLiveView ? "" : " 2>&1 | tee -a \(sq(log.path))"
+        return """
         #!/bin/bash
         export PATH=\(sq(path))
         export LOOPER_DONE=\(sq(doneMarker.path))
         export LOOPER_RUN=\(sq(name))
         cd \(sq(cwd))
         echo "===== looper: \(name) @ $(date '+%F %T') (client=\(client)) =====" >> \(sq(log.path))
-        \(runLine)
+        set -o pipefail
+        \(runLine)\(capture)
         ec=$?
         echo "===== looper: \(name) done (exit $ec) =====" >> \(sq(log.path))
         [ -f \(sq(doneMarker.path)) ] || printf '%s' "$ec" > \(sq(doneMarker.path))
 
         """
-        try? body.write(to: url, atomically: true, encoding: .utf8)
-        try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
     }
 
     /// Email the owner the tail of the log on a script failure (`--notify-on-fail`).

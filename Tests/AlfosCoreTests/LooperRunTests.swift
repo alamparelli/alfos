@@ -90,4 +90,53 @@ final class LooperRunTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: sentinel.path),
                       "forced Run now overrides the pause gate")
     }
+
+    // MARK: print-only clients leave a transcript in the log
+
+    /// Runs the generated script with a stand-in client that prints and fails.
+    private func runInner(client: String) throws -> (log: String, exit: String) {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("alfos-inner-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let prompt = dir.appendingPathComponent("prompt"), log = dir.appendingPathComponent("log")
+        let done = dir.appendingPathComponent("done")
+        try "hello".write(to: prompt, atomically: true, encoding: .utf8)
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/bash")
+        p.arguments = ["-c", LooperRunner.innerScript(
+            name: "x", cwd: dir.path, path: "/usr/bin:/bin", client: client, promptFile: prompt, log: log,
+            doneMarker: done, ccmd: ["bash", "-c", "echo \"answer: $(cat)\"; exit 3"])]
+        p.standardOutput = FileHandle.nullDevice
+        try p.run()
+        p.waitUntilExit()
+        return (try String(contentsOf: log, encoding: .utf8), try String(contentsOf: done, encoding: .utf8))
+    }
+
+    func testPrintOnlyClientOutputIsLoggedAndKeepsItsExitCode() throws {
+        for client in ["vibe", "agy"] {
+            let r = try runInner(client: client)
+            XCTAssertTrue(r.log.contains("answer: hello"), client)
+            XCTAssertEqual(r.exit, "3", "tee must not hide the client's failure")
+        }
+    }
+
+    /// Piping a TUI client blanks its live pane (0.3.13 regression).
+    func testLiveClientOutputIsNotPiped() throws {
+        let r = try runInner(client: "claude")
+        XCTAssertFalse(r.log.contains("answer:"))
+        XCTAssertEqual(r.exit, "3")
+    }
+
+    /// The done signal closes the session, which cut off the final answer of a
+    /// client that only prints when it exits.
+    func testOnlyLiveClientsAreToldToSignalSuccess() {
+        for client in ["claude", "codex", "grok"] {
+            XCTAssertTrue(LooperRunner.completionInstruction(client: client).contains("running `alfos auto-done`"), client)
+        }
+        for client in ["vibe", "agy"] {
+            let text = LooperRunner.completionInstruction(client: client)
+            XCTAssertFalse(text.contains("`alfos auto-done`"), client)
+            XCTAssertTrue(text.contains("`alfos auto-done 1`"), "failures still need a signal")
+        }
+    }
 }

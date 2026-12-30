@@ -22,6 +22,7 @@ struct AppsPane: View {
         "contact":  ("Contacts", "person.crop.circle.fill"),
         "imessage": ("Messages", "message.fill"),
         "finder":   ("Finder", "folder.fill"),
+        "photo":    ("Photos", "photo.on.rectangle"),
     ]
 
     private var apps: [ConnectedApp] {

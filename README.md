@@ -177,7 +177,7 @@ Any client that can run a local stdio MCP server should work, but until the thre
 
 ## Tools
 
-Alfos exposes 62 tools. Every tool has a declared effect: `read` runs now, `create` runs now in Guarded and YOLO, `destructive` waits in the approval queue (and runs in YOLO). List them with their effects and arguments at any time:
+Alfos exposes 65 tools. Every tool has a declared effect: `read` runs now, `create` runs now in Guarded and YOLO, `destructive` waits in the approval queue (and runs in YOLO). List them with their effects and arguments at any time:
 
 ```bash
 alfos tools
@@ -255,6 +255,9 @@ That output is the authoritative list. The tables below group it by domain.
 | `imessage.notify` | create | Send an iMessage to the owner handle configured in Settings. Cannot reach anyone else. |
 | `imessage.send` | destructive | Send an iMessage to a recipient. |
 | `finder.reveal` | read | Reveal a file or folder in Finder. |
+| `photo.export` | create | Copy the photos of given days to a folder as downsized JPEGs, without changing the library. |
+| `photo.albumAdd` | create | Add photos to a Photos album, creating it if missing. |
+| `photo.albumRename` | create | Rename a Photos album. |
 | `app.quit` | create | Gracefully quit Mail, Contacts, Calendar, Notes, Messages or Reminders. |
 
 ### Automations
@@ -291,7 +294,7 @@ That output is the authoritative list. The tables below group it by domain.
 
 Automations are recurring local jobs run by launchd, with the app closed. Each one is a folder under `~/alfos/automations` and is one of three kinds:
 
-- **agent**: a Claude Code, Codex, `agy` or Grok agent fed a prompt.
+- **agent**: a Claude Code, Codex, `agy`, Grok or Mistral Vibe agent fed a prompt.
 - **script**: a shell command.
 - **tool**: a harness tool with fixed arguments, for example `ask.harvest` every five minutes.
 
@@ -308,7 +311,7 @@ Every `auto.*` call goes through the same gate and is audited. Creating or editi
 
 - **tmux is optional.** With tmux installed, a headless agent run is hosted in a detached tmux session you can attach to for a live view (the log prints the attach command, and the app has an "Open live run" action). Without tmux, the run falls back to a plain headless process with its output in the log.
 - **Unattended permissions.** Nobody is there to answer a permission prompt. By default an unattended Claude Code run uses its auto permission mode and denies every remaining prompt, so it routes around the obstacle instead of hanging.
-- **Unattended bypass** is a per-automation toggle (`bypass=true`) and is off by default. When on, the client runs with its permission prompts and sandbox disabled (`--dangerously-skip-permissions` for Claude Code and `agy`, `--dangerously-bypass-approvals-and-sandbox` for Codex, `--always-approve` for Grok). The only control left is Alfos, and only for actions that go through Alfos tools. Turn it on only for automations you trust end to end.
+- **Unattended bypass** is a per-automation toggle (`bypass=true`) and is off by default. When on, the client runs with its permission prompts and sandbox disabled (`--dangerously-skip-permissions` for Claude Code and `agy`, `--dangerously-bypass-approvals-and-sandbox` for Codex, `--always-approve` for Grok, `--approval-policy auto-approve` for Vibe). The only control left is Alfos, and only for actions that go through Alfos tools. Turn it on only for automations you trust end to end.
 - **Completion.** An agent signals that it is done by running `alfos auto-done` (or `alfos auto-done 1` on partial failure). The supervisor then closes the session from outside, so the agent never has to kill itself.
 
 In YOLO, `auto.add` and `auto.edit` run without a queue entry. If agents must not schedule work at all, use Panic or a deny rule on the `auto.*` tools. `auto.enable`, `auto.disable` and `auto.run` act on an automation you already approved and run immediately.
