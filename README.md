@@ -177,7 +177,7 @@ Any client that can run a local stdio MCP server should work, but until the thre
 
 ## Tools
 
-Alfos exposes 65 tools. Every tool has a declared effect: `read` runs now, `create` runs now in Guarded and YOLO, `destructive` waits in the approval queue (and runs in YOLO). List them with their effects and arguments at any time:
+Alfos exposes 66 tools. Every tool has a declared effect: `read` runs now, `create` runs now in Guarded and YOLO, `destructive` waits in the approval queue (and runs in YOLO). List them with their effects and arguments at any time:
 
 ```bash
 alfos tools
@@ -255,7 +255,8 @@ That output is the authoritative list. The tables below group it by domain.
 | `imessage.notify` | create | Send an iMessage to the owner handle configured in Settings. Cannot reach anyone else. |
 | `imessage.send` | destructive | Send an iMessage to a recipient. |
 | `finder.reveal` | read | Reveal a file or folder in Finder. |
-| `photo.export` | create | Copy the photos of given days to a folder as downsized JPEGs, without changing the library. |
+| `photo.list` | read | List photos with their UUID and date taken. |
+| `photo.export` | create | Copy chosen photos, or those of given days, to a folder as downsized JPEGs, without changing the library. |
 | `photo.albumAdd` | create | Add photos to a Photos album, creating it if missing. |
 | `photo.albumRename` | create | Rename a Photos album. |
 | `app.quit` | create | Gracefully quit Mail, Contacts, Calendar, Notes, Messages or Reminders. |

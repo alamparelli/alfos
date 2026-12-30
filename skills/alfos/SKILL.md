@@ -85,7 +85,8 @@ List-level ops (lists / find / deleteList / clearCompleted) are **native EventKi
 - `finder.reveal path=<POSIX path>`, reveal a file/folder in Finder (read-only, no file change).
 
 ### Photos
-- `photo.export dir=<abs folder> [from=YYYY-MM-DD] [to=YYYY-MM-DD] [size=1024]`, **[create]** copy the photos of whole days (default: yesterday) as downsized `<UUID>.jpg` files to look at. Screenshots and videos are skipped. Prints `UUID || date`.
+- `photo.list [from=YYYY-MM-DD] [to=YYYY-MM-DD]`, `UUID || date taken`, whole library by default. To find new photos, compare with an earlier list, not with dates: a photo that syncs late keeps its original date.
+- `photo.export dir=<abs folder> [ids=<UUID,UUID>] or [from=YYYY-MM-DD] [to=YYYY-MM-DD] [size=1024]`, **[create]** copy the photos of whole days (default: yesterday) as downsized `<UUID>.jpg` files to look at. Screenshots and videos are skipped. Prints `UUID || date`.
 - `photo.albumAdd album= ids=<UUID,UUID>`, **[create]** add to an album, created if missing. Photos are referenced, never copied.
 - `photo.albumRename album= to=`, **[create]** rename an album. No Photos tool can delete anything.
 

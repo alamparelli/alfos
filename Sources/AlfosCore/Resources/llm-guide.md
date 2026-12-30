@@ -87,7 +87,7 @@ exactly one.
 SMS], `imessage.notify` [create, owner-only], `finder.reveal` [read],
 `app.quit` [create].
 
-**Photos** - `photo.export` [create, only reads the library],
+**Photos** - `photo.list` [read], `photo.export` [create, only reads the library],
 `photo.albumAdd` [create, additive only],
 `photo.albumRename` [create].
 

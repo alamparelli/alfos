@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- Photos tools: `photo.export` copies the photos of given days as downsized JPEGs, `photo.albumAdd` adds photos to an album, `photo.albumRename` renames one. None of them can edit or delete a photo. macOS asks for Photos access on first use.
+- Photos tools: `photo.list` lists photos, `photo.export` copies chosen photos or those of given days as downsized JPEGs, `photo.albumAdd` adds photos to an album, `photo.albumRename` renames one. None of them can edit or delete a photo. macOS asks for Photos access on first use.
 - Mistral Vibe as an agent client for automations (`client=vibe`), with extra directories and a reasoning level. Unless bypass is turned on for the automation, Vibe runs under its smart-approve policy, even if its own configuration skips permissions.
 
 ### Changed
