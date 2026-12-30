@@ -87,11 +87,15 @@ exactly one.
 SMS], `imessage.notify` [create, owner-only], `finder.reveal` [read],
 `app.quit` [create].
 
+**Photos** - `photo.export` [create, only reads the library],
+`photo.albumAdd` [create, additive only],
+`photo.albumRename` [create].
+
 **Automations** (`auto.*`, the local scheduler - launchd, runs when the Mac is
 on even with the cockpit closed) - `auto.list` [read], `auto.log` [read],
 `auto.add` [destructive], `auto.edit` [destructive], `auto.enable` / `auto.disable`
 [create], `auto.run` [create, fires now, detached], `auto.rm` [destructive]. An
-agent automation runs a `claude` / `codex` / `agy` / `grok` prompt on a schedule; a
+agent automation runs a `claude` / `codex` / `agy` / `grok` / `vibe` prompt on a schedule; a
 `script` automation runs a raw shell command; a `tool` automation runs one harness
 tool. Only a `tool` automation re-enters this policy gate when it fires. A `script`
 is raw shell run by launchd, outside the gate. An `agent` goes through the gate
@@ -119,7 +123,7 @@ When the user says "run this every day", "set up a watcher", "schedule an agent"
 "check X every hour", reach for `auto.add`. An automation has three shapes (its
 `kind`):
 
-- **agent** - a prompt run by a CLI assistant (`client` = claude / codex / agy / grok)
+- **agent** - a prompt run by a CLI assistant (`client` = claude / codex / agy / grok / vibe)
   on a schedule. Use it for anything needing judgment ("triage my inbox each
   morning", "draft replies to newsletters"). The prompt you pass becomes the
   loop's `AGENT.md`, the single instruction source it reads on every run.

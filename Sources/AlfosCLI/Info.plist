@@ -26,6 +26,8 @@
 	<string>Alfos reads and tidies your Reminders (list, find, clear completed, delete lists) on your behalf, including lists organised inside groups that AppleScript can't see.</string>
 	<key>NSRemindersUsageDescription</key>
 	<string>Alfos reads and tidies your Reminders on your behalf.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Alfos reads the photos you point it at so an agent can sort them into albums. It never edits or deletes a photo.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Alfos reads your address book to recognise the people you write to.</string>
 </dict>

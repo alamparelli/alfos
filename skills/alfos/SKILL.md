@@ -84,12 +84,17 @@ List-level ops (lists / find / deleteList / clearCompleted) are **native EventKi
 - `imessage.send to=<phone|email> text=`, **[approval]** iMessage/SMS. NOTE: Messages scripting is version-sensitive; verify once before relying on it.
 - `finder.reveal path=<POSIX path>`, reveal a file/folder in Finder (read-only, no file change).
 
+### Photos
+- `photo.export dir=<abs folder> [from=YYYY-MM-DD] [to=YYYY-MM-DD] [size=1024]`, **[create]** copy the photos of whole days (default: yesterday) as downsized `<UUID>.jpg` files to look at. Screenshots and videos are skipped. Prints `UUID || date`.
+- `photo.albumAdd album= ids=<UUID,UUID>`, **[create]** add to an album, created if missing. Photos are referenced, never copied.
+- `photo.albumRename album= to=`, **[create]** rename an album. No Photos tool can delete anything.
+
 ### Automations (Alfos looper engine, local scheduled agents/scripts/tools)
 The engine is built into Alfos (Swift + launchd, store `~/alfos/automations/<name>/`, helper binary `/Applications/Alfos.app/Contents/Helpers/alfos`), independent of policy/approval; the `auto.*` tools manage it. Runs fire via launchd even with Alfos closed. GUI: cockpit popup → Automations tab (run/pause/log) + Settings → Automations.
 - `auto.list`, every automation: kind (agent|script|tool), schedule, last run/exit, running.
 - `auto.log name= [lines=80]`, tail a run log.
 - `auto.add name= (every=MIN | at=HH:MM | hours=8,12,16) + ONE of:`, **[destructive]** queues for approval in Guarded (the card shows the full command/prompt and the bypass flag), so tell the user it is awaiting approval in the cockpit
-  - agent: `prompt=` `[model=claude-sonnet-4-6]` `[effort=low|medium|high|xhigh|max]` `[background=true]` `[screen=N]`, **Sonnet minimum** (Haiku has no auto mode → unattended runs stall). Default = visible iTerm2 window; `background=true` = headless.
+  - agent: `prompt=` `[client=claude|codex|agy|grok|vibe]` `[model=claude-sonnet-4-6]` `[effort=low|medium|high|xhigh|max]` `[background=true]` `[screen=N]`, **Sonnet minimum** (Haiku has no auto mode → unattended runs stall). Default = visible iTerm2 window; `background=true` = headless.
   - script (no LLM): `command=` `[notifyOnFail=true]`, deterministic shell work (build/deploy/sync); notifyOnFail emails the owner on non-zero exit.
   - tool: `tool=<harness tool id>` `[args="k=v k=v"]` `[notifyOnFail=true]`, a harness tool on a cadence; the run re-enters the policy like any agent call.
   - common: `[cwd=DIR]` `[disabled=true]`. Use `prompt-file=PATH` for long prompts.

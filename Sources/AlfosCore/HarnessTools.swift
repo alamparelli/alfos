@@ -197,7 +197,7 @@ public enum Tools {
         noteList, noteFind, noteRead, noteAdd, noteOpen, noteUpdate, noteDelete,
         contactFind, contactAdd, imessageSend, imessageRead, finderReveal, appQuit,
         howItWorks,
-    ] + AutomationTools.all + AskTools.all
+    ] + PhotosTools.all + AutomationTools.all + AskTools.all
     public static func find(_ id: String) -> Tool? { all.first { $0.id == id } }
 
     // MARK: Mail

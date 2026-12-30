@@ -82,7 +82,7 @@ public enum AutomationTools {
     /// shows the complete definition (see `previewAdd`).
     public static let add = Tool(
         id: "auto.add",
-        summary: "Create an automation (queues for approval, like auto.rm, so the human sees the full definition before it exists). Args: name, schedule (one of: every=MINUTES | at=HH:MM daily | hours=8,12,16 | weekday=mon [at=HH:MM] weekly, day name or 0-7 with 0/7=Sun), and ONE work kind - agent: prompt= [model=sonnet|opus, alias resolved to the latest by the CLI] [effort=low|medium|high|xhigh|max] [background=true] [screen=N] · script: command= [notifyOnFail=true] · tool: tool=<harness tool id> [args=\"k=v k=v\"] [notifyOnFail=true]. Common: [cwd=DIR] [dirs=DIR1,DIR2 - extra directories a claude agent may read/write without a permission prompt, e.g. a vault; an unattended run auto-DENIES any other prompt] [disabled=true]. Agent only: [bypass=true - let the agent run with its client's permission prompts and sandbox disabled; unsafe, default false, shown on the approval card]. Runs via launchd even when the cockpit is closed.",
+        summary: "Create an automation (queues for approval, like auto.rm, so the human sees the full definition before it exists). Args: name, schedule (one of: every=MINUTES | at=HH:MM daily | hours=8,12,16 | weekday=mon [at=HH:MM] weekly, day name or 0-7 with 0/7=Sun), and ONE work kind - agent: prompt= [client=claude|codex|agy|grok|vibe, default claude] [model=sonnet|opus, alias resolved to the latest by the CLI] [effort=low|medium|high|xhigh|max] [background=true] [screen=N] · script: command= [notifyOnFail=true] · tool: tool=<harness tool id> [args=\"k=v k=v\"] [notifyOnFail=true]. Common: [cwd=DIR] [dirs=DIR1,DIR2 - extra directories a claude or vibe agent may read/write without a permission prompt, e.g. a vault; an unattended run auto-DENIES any other prompt] [disabled=true]. Agent only: [bypass=true - let the agent run with its client's permission prompts and sandbox disabled; unsafe, default false, shown on the approval card]. Runs via launchd even when the cockpit is closed.",
         effect: .destructive,
         build: native(["name"]),
         nativeRun: { a in
@@ -312,7 +312,9 @@ public enum AutomationTools {
                 throw ToolError.badArg("client must be one of \(Automation.supportedClients.joined(separator: ", "))")
             }
             work = .agent(prompt: prompt,
-                          model: a["model"] ?? existing?.model ?? "sonnet",
+                          // A model id only means something to its own client.
+                          model: a["model"] ?? (existing?.client == client ? existing?.model : nil)
+                              ?? AgentClients.find(client).defaultModel ?? "",
                           client: client,
                           effort: a["effort"] ?? existing?.effort,
                           visible: visible,

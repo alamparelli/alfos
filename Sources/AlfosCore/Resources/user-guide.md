@@ -38,7 +38,7 @@ An **automation** is a recurring job Alfos runs for you on a schedule, locally (
 uses macOS launchd) even when the cockpit is closed. You set them up on the
 **Automations** tab. There are three kinds:
 
-- **AI agent** - a prompt your assistant (Claude, Codex, Antigravity or Grok) runs on a
+- **AI agent** - a prompt your assistant (Claude, Codex, Antigravity, Grok or Mistral Vibe) runs on a
   cadence. For example: *"every morning at 8, summarize my unread mail and send me
   a digest"*, or *"every hour, sort new mail into the right folders."*
 - **Script** - a plain shell command on a schedule, no AI involved (a backup, a

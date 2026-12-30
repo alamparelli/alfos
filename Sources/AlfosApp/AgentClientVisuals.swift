@@ -14,6 +14,7 @@ enum AgentClientVisuals {
         case "codex":  return "chevron.left.forwardslash.chevron.right"
         case "agy":    return "circle.hexagongrid.fill"
         case "grok":   return "bolt.fill"
+        case "vibe":   return "wind"
         default:       return "sparkles"
         }
     }
@@ -25,6 +26,7 @@ enum AgentClientVisuals {
         case "codex":  return Color(red: 0.06, green: 0.64, blue: 0.52)   // OpenAI green
         case "agy":    return Color(red: 0.45, green: 0.35, blue: 0.95)   // Antigravity indigo
         case "grok":   return Color(red: 0.20, green: 0.22, blue: 0.26)   // xAI slate
+        case "vibe":   return Color(red: 0.98, green: 0.31, blue: 0.06)   // Mistral orange
         default:       return .purple
         }
     }

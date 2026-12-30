@@ -11,5 +11,7 @@
 	     (same path as the app), so no app-group/sandbox keys are needed. -->
 	<key>com.apple.security.automation.apple-events</key>
 	<true/>
+	<key>com.apple.security.personal-information.photos-library</key>
+	<true/>
 </dict>
 </plist>

@@ -1,5 +1,6 @@
 import Foundation
 import EventKit
+import Photos
 import CoreServices
 #if canImport(AppKit)
 import AppKit
@@ -48,6 +49,7 @@ public enum PermissionBootstrap {
         ("com.apple.Notes",       "Notes"),
         ("com.apple.MobileSMS",   "Messages"),
         ("com.apple.finder",      "Finder"),
+        ("com.apple.Photos",      "Photos"),
         ("com.apple.systemevents","System Events"),
     ]
 
@@ -241,7 +243,20 @@ public enum PermissionBootstrap {
         // Contacts (read) via CNContactStore was only used by the learning corpus,
         // which is disabled. contact.find / contact.add use the Apple Events
         // "Contacts (control)" grant instead, so this CNContactStore probe is gone.
-        return [cal, rem]
+        return [cal, rem, photosResult(prompt: prompt)]
+    }
+
+    /// PhotoKit read access (`photo.export`), separate from the Apple Events grant
+    /// that the album tools use.
+    private static func photosResult(prompt: Bool) -> ScopeResult {
+        if prompt { try? PhotoLibraryExport.ensureAccess() }
+        let granted: Bool?, detail: String
+        switch PHPhotoLibrary.authorizationStatus(for: .readWrite) {
+        case .authorized:    granted = true;  detail = "allowed"
+        case .notDetermined: granted = nil;   detail = "not yet granted"
+        default:             granted = false; detail = "denied - allow in System Settings → Privacy & Security → Photos"
+        }
+        return ScopeResult(id: "photos", label: "Photos (library)", granted: granted, detail: detail)
     }
 
     private static func ekResult(id: String, label: String, status: EKAuthorizationStatus) -> ScopeResult {

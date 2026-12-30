@@ -15,14 +15,15 @@ public struct AgentClient: Identifiable, Sendable, Equatable {
     public let modelOptions: [String]
     /// Placeholder for the free-text model field (only used when modelOptions is empty).
     public let modelPlaceholder: String
-    /// Whether this CLI honors `--effort` (only Claude Code today).
+    /// Whether this CLI takes a reasoning level (`--effort` for Claude Code,
+    /// `--thinking` for Vibe).
     public let supportsEffort: Bool
     /// Pre-selected model when the user switches to this client (nil = client default).
     public let defaultModel: String?
     /// Whether a detached (headless) run of this client renders live in the tmux
     /// pane, so the cockpit offers "Open live run". Claude, Codex and Grok all run
-    /// interactive TUIs that render; Antigravity's reliable `--print` mode is silent,
-    /// so it does not.
+    /// interactive TUIs that render; Antigravity's reliable `--print` mode and
+    /// `vibe -p` are silent, so they do not.
     public let supportsLiveView: Bool
 
     public init(id: String, display: String, modelOptions: [String],
@@ -56,6 +57,9 @@ public enum AgentClients {
         AgentClient(id: "grok", display: "Grok",
                     modelOptions: [], modelPlaceholder: "grok-4 (blank = client default)",
                     supportsEffort: false, defaultModel: nil),
+        AgentClient(id: "vibe", display: "Mistral Vibe",
+                    modelOptions: [], modelPlaceholder: "mistral-large-4-0 (blank = client default)",
+                    supportsEffort: true, defaultModel: nil, supportsLiveView: false),
     ]
 
     /// Known client ids, in display order.

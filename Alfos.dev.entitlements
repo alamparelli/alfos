@@ -9,6 +9,8 @@
 	     Accessibility (System Events) goes through TCC consent. -->
 	<key>com.apple.security.automation.apple-events</key>
 	<true/>
+	<key>com.apple.security.personal-information.photos-library</key>
+	<true/>
 	<key>com.apple.security.network.client</key>
 	<true/>
 </dict>

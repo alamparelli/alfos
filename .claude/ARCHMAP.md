@@ -7,18 +7,18 @@
 M: Tool[effect:read|create|destructive] HarnessConfig IMAPArchiveAccount
    AutonomyMode[panic|guarded|yolo] PolicyRule[allow|deny|ask] Effect
    Automation[agent|tool|script; unattendedBypass↔loop.json "dangerous"] AutomationDraft
-   Schedule[interval|calendar|hours] AgentClient[claude|codex|agy|grok] FeedbackItem[question]
+   Schedule[interval|calendar|hours] AgentClient[claude|codex|agy|grok|vibe] FeedbackItem[question]
    AuditEntry MailAccounts.Info MailBody MailThread
 
-S.harness: HarnessTools[registry: 62 Tools + AppleScript heredocs]
+S.harness: HarnessTools[registry: 65 Tools + AppleScript heredocs]
            HarnessRunner[run>ActionPolicy,AuditLog,PendingStore] OSAScript
            ActionPolicy[effect×mode×rules→allow/ask/deny] HowItWorks
            PendingDigest[SHA-256 of canonical args; PendingDigestDB first-seen, tamper check]
 S.native: CalendarService RemindersService MessagesDB[chat.db ro]
           MailArchiveService>IMAPClient MailAccounts MailBody MailThread
-          EventKitAccess[shared Cal+Rem gate]
+          EventKitAccess[shared Cal+Rem gate] PhotoLibraryExport[PhotoKit ro]
 S.autom: LooperEngine>LooperStore,LooperPlist,LooperLaunchd LooperRunner[runOnce]
-         LooperClaudeArgs[claude flags, bypass only when unattendedBypass] LooperReconcile
+         LooperClaudeArgs[claude flags, bypass only when unattendedBypass] LooperVibeArgs LooperReconcile
          LooperConnectivity LooperScreens LooperMigration[legacy launchd label → current] AutomationTools[auto.* tools]
 S.feedback: AskService AskChannels[MailAskChannel|CockpitAskChannel] AskTools[ask.*]
 S.infra: Keychain DataProtection PermissionBootstrap DisclaimedRun ConfigDir
